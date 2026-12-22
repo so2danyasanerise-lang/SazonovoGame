@@ -108,14 +108,14 @@ func _input(event: InputEvent) -> void:
             move_vector = Vector2.ZERO
     elif event is InputEventScreenDrag:
         if event.index == look_touch:
-            var delta := event.position - last_touch
-            player.rotate_y(-delta.x * 0.004)
-            pitch = clamp(pitch - delta.y * 0.004, -1.2, 1.2)
+            var touch_delta: Vector2 = event.position - last_touch
+            player.rotate_y(-touch_delta.x * 0.004)
+            pitch = clamp(pitch - touch_delta.y * 0.004, -1.2, 1.2)
             camera.rotation.x = pitch
             last_touch = event.position
         elif event.position.x < get_viewport().size.x * 0.5:
-            var d := event.position - last_touch
-            move_vector = Vector2(clamp(d.x / 90.0, -1.0, 1.0), clamp(d.y / 90.0, -1.0, 1.0))
+            var move_delta: Vector2 = event.position - last_touch
+            move_vector = Vector2(clamp(move_delta.x / 90.0, -1.0, 1.0), clamp(move_delta.y / 90.0, -1.0, 1.0))
 
 func _physics_process(delta: float) -> void:
     var input_dir := Vector2.ZERO
