@@ -5,20 +5,35 @@ on:
   push:
     branches: [ "main" ]
 
+env:
+  GODOT_VERSION: "4.3"
+
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     container:
-      image: barichello/godot-ci:4.3.0
+      image: barichello/godot-ci:4.3
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Prepare build folder
-        run: mkdir -p build
+        with:
+          lfs: true
+
+      - name: Prepare Godot export templates
+        run: |
+          mkdir -p ~/.local/share/godot/export_templates/
+          mkdir -p ~/.config/
+          mv /root/.config/godot ~/.config/godot
+          mv /root/.local/share/godot/export_templates/${GODOT_VERSION}.stable ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
+
       - name: Import project
-        run: godot --headless --editor --path . --quit
+        run: godot --headless --verbose --editor --path . --quit
+
       - name: Export Android APK
-        run: godot --headless --path . --export-debug "Android" build/SazonovoGame.apk
+        run: |
+          mkdir -p build
+          godot --headless --verbose --path . --export-debug "Android" build/SazonovoGame.apk
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
