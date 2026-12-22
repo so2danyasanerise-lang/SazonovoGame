@@ -1,0 +1,27 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ "main" ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.3.0
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Prepare build folder
+        run: mkdir -p build
+      - name: Import project
+        run: godot --headless --editor --path . --quit
+      - name: Export Android APK
+        run: godot --headless --path . --export-debug "Android" build/SazonovoGame.apk
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: SazonovoGame-Android-APK
+          path: build/SazonovoGame.apk
+          if-no-files-found: error
